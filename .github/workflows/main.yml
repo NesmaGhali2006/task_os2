@@ -1,20 +1,33 @@
+
+name: Build and Push Docker Image
+
 on:
   push:
     branches:
       - master
+
 jobs:
   first-job:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      
-      - name: "docker login"
-        run: echo "${{ secrets.DOCKER_TOKEN }}" | docker login --username "${{ secrets.DOCKER_USERNAME }}" --password-stdin
-      - name: "Build image"
-        run: docker build -t nesmaghali/task_os2 .
 
-      - name: "Push to Docker Hub"
-        run: docker push nesmaghali/task_os2 
+    env:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+
+    steps:
+      - name: "Checkout repository"
+        uses: actions/checkout@v4
+
+      - name: "Docker login"
+        env:
+          DOCKER_TOKEN: ${{ secrets.DOCKER_TOKEN }}
+        run: echo "$DOCKER_TOKEN" | docker login --username "$DOCKER_USERNAME" --password-stdin
+
+      - name: "Build image"
+        run: docker build -t "$DOCKER_USERNAME/task_os2:latest" .
+
+      - name: "Push image"
+        run: docker push "$DOCKER_USERNAME/task_os2:latest"
+
       
 
 
